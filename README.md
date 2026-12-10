@@ -27,10 +27,9 @@ The core reasoning model is a fine-tuned **Qwen2.5-3B-Instruct**, adapted specif
 - **Method**: Supervised Fine-Tuning (SFT) followed by QLoRA (PEFT) on top of the open-weight base model, using PyTorch and the Hugging Face Transformers/PEFT/TRL stack.
 - **Objective**: improve strict JSON-RPC schema alignment and multi-step numerical reasoning during tool calls (`calculate_kpis`, `generate_chart`), reducing hallucinated or malformed tool invocations.
 - **Synthetic data pipeline**: generated noisy, adversarial, and malformed tabular schemas to simulate the kind of messy real-world CSVs the base model tends to fail on.
-- **Evaluation harness**: benchmarks tool-calling stability against out-of-distribution inputs, tracking schema compliance and reasoning failure rate across a held-out adversarial test set.
+- **Evaluation harness**: benchmarks tool-calling stability against out-of-distribution inputs, tracking schema compliance and end-to-end correctness across a held-out adversarial test set.
 - **Results**:
-  - Function-calling schema compliance improved from **81.2% → 99.6%** on adversarial test inputs.
-  - Reasoning/output failures cut by **76%** across a 500-sample noisy-document benchmark.
+  - Fine-tuned Qwen2.5-3B for tool-calling, reaching **100% schema compliance** and **99.8% end-to-end correctness** on **557 adversarial examples**.
   - End-to-end report generation runs at **sub-3.2s latency** using 4-bit quantized inference.
 
 The fine-tuned model integrates directly with the MCP tool layer (`services/mcp_service.py`, `services/tool_service.py`), and the system still runs in a graceful Ollama-based fallback mode if the fine-tuned weights aren't available in a given environment.
@@ -79,7 +78,7 @@ huggingface-cli download MRaviteja/qwen2.5-3b-toolcalling --local-dir ./qwen2.5-
 
 **2. Convert safetensors → GGUF with llama.cpp**
 ```bash
-git clone https://github.com/ggerganov/llama.cpp
+git clone [https://github.com/ggerganov/llama.cpp](https://github.com/ggerganov/llama.cpp)
 cd llama.cpp
 pip install -r requirements.txt
 
@@ -140,4 +139,4 @@ http://localhost:8000
 - FastAPI imports correctly
 - Sample CSV analysis succeeds and returns KPI, chart, story, and shareable report data
 - Chat endpoint succeeds in fallback mode when Ollama is unavailable
-- Fine-tuned Qwen2.5-3B-Instruct model evaluated on a 500-sample adversarial benchmark: 99.6% schema compliance, 76% reduction in reasoning/output failures vs. zero-shot baseline
+- Fine-tuned Qwen2.5-3B-Instruct model evaluated on 557 adversarial examples: 100% schema compliance and 99.8% end-to-end correctness
